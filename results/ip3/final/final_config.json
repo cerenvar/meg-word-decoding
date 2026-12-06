@@ -1,0 +1,40 @@
+{
+  "window_ms": 1500,
+  "configs_by_model": {
+    "M1": "A5",
+    "E5": "A5",
+    "M2": "A5"
+  },
+  "groups": {
+    "A5": [
+      "M1",
+      "E5",
+      "M2",
+      "M2_shuf"
+    ]
+  },
+  "overrides": {
+    "A5": {
+      "lr": 0.0001,
+      "schedule": "cosine",
+      "warmup_epochs": 2,
+      "augment": false,
+      "min_epochs": 20
+    }
+  },
+  "seeds": [
+    2209,
+    2210,
+    2211,
+    2212,
+    2213
+  ],
+  "shuffle_seed_offset": 2000,
+  "n_duration_groups": 5,
+  "duration_edges_sec": [
+    0.1,
+    0.12,
+    0.15,
+    0.19
+  ]
+}

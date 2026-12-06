@@ -1,0 +1,75 @@
+{
+  "phase": "hparam_search/A5",
+  "seed": 2209,
+  "window_ms": 1500,
+  "train_cfg": {
+    "optimizer": "AdamW",
+    "lr": 0.0001,
+    "weight_decay": 0.01,
+    "grad_clip": 1.0,
+    "max_epochs": 30,
+    "patience": 5,
+    "min_epochs": 20,
+    "early_stop_metric": "val_bacc@10",
+    "batch_size": 256,
+    "amp": true,
+    "loader": "ContinuousWindowStream (batch düzeyinde tampon karıştırma)",
+    "train_workers": 4,
+    "schedule": "cosine",
+    "warmup_epochs": 2,
+    "min_lr_ratio": 0.05,
+    "augment": false
+  },
+  "members": {
+    "M1": {
+      "model": "M1",
+      "label_col": "label"
+    },
+    "E5": {
+      "model": "E5",
+      "label_col": "label"
+    },
+    "M2": {
+      "model": "M2",
+      "label_col": "label"
+    }
+  },
+  "noise_input": false,
+  "model_configs": {
+    "M2": {
+      "conv_channels": 64,
+      "d_model": 128,
+      "n_heads": 4,
+      "n_layers": 2,
+      "ff_dim": 256,
+      "dropout": 0.1,
+      "downsample": 1
+    },
+    "E5_widths": [
+      88,
+      168,
+      336
+    ]
+  },
+  "elapsed_hours": 1.84,
+  "models": {
+    "M1": {
+      "params": 110258,
+      "best_epoch": 28,
+      "epochs_trained": 30,
+      "best_val_bacc@10": 0.2157
+    },
+    "E5": {
+      "params": 449794,
+      "best_epoch": 25,
+      "epochs_trained": 30,
+      "best_val_bacc@10": 0.2216
+    },
+    "M2": {
+      "params": 450098,
+      "best_epoch": 30,
+      "epochs_trained": 30,
+      "best_val_bacc@10": 0.3186
+    }
+  }
+}

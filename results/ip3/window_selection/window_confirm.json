@@ -1,0 +1,20 @@
+{
+  "rule": "net = Δgerçek − Δkarışık (500→1500 ms, M2); her tohumda > 0 ve ortalama >= MIN_GAIN",
+  "min_gain": 0.01,
+  "per_seed": {
+    "2209": {
+      "delta_real": 0.042,
+      "delta_shuffled": 0.0,
+      "net": 0.042
+    },
+    "2210": {
+      "delta_real": 0.0016,
+      "delta_shuffled": 0.0,
+      "net": 0.0016
+    }
+  },
+  "mean_net": 0.0218,
+  "confirmed_1500": true,
+  "final_window_ms": 1500,
+  "timing_only_best_val_bacc@10": 0.5397
+}

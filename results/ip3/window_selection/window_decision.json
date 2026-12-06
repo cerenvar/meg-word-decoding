@@ -1,0 +1,43 @@
+{
+  "rule": "M2: 3 tohumda da 500 ms'den yüksek; ortalama kazanç >= MIN_GAIN; kazanç kısa/orta/uzun süre gruplarının her birinde pozitif",
+  "min_gain": 0.01,
+  "duration_edges_sec": [
+    0.11,
+    0.16
+  ],
+  "timing_only_best_val_bacc@10": 0.5397,
+  "candidates": {
+    "1000": {
+      "m2_mean": 0.3227,
+      "paired_diffs_vs_500": [
+        0.0342,
+        0.0166,
+        0.0267
+      ],
+      "mean_gain": 0.0258,
+      "mean_gain_by_duration_group": {
+        "kısa": 0.0212,
+        "orta": 0.0166,
+        "uzun": 0.0377
+      },
+      "qualifies": true
+    },
+    "1500": {
+      "m2_mean": 0.3336,
+      "paired_diffs_vs_500": [
+        0.0402,
+        0.0425,
+        0.0274
+      ],
+      "mean_gain": 0.0367,
+      "mean_gain_by_duration_group": {
+        "kısa": 0.005,
+        "orta": 0.0317,
+        "uzun": 0.0585
+      },
+      "qualifies": true
+    }
+  },
+  "m2_mean_500": 0.2969,
+  "chosen_window_ms": 1500
+}

@@ -1,0 +1,19 @@
+{
+  "checkpoint": "/content/drive/MyDrive/MEG_2209A/ip2/m1_best.pt",
+  "checkpoint_epoch": 22,
+  "params": 110258,
+  "n_samples": 2681,
+  "test_bacc@10": 0.2649,
+  "test_bacc@5": 0.14,
+  "test_bacc@1": 0.0254,
+  "test_macro_f1": 0.0162,
+  "test_top1_acc": 0.138,
+  "test_loss": 3.6923,
+  "ip2_reported": {
+    "bacc@10": 0.2649,
+    "top1_acc": 0.138
+  },
+  "tolerance": 0.002,
+  "matches_ip2": true,
+  "elapsed_sec": 4.08
+}

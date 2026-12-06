@@ -1,0 +1,53 @@
+{
+  "seed": 2209,
+  "window": "w500",
+  "train_cfg": {
+    "optimizer": "AdamW",
+    "lr": 0.0003,
+    "weight_decay": 0.01,
+    "grad_clip": 1.0,
+    "max_epochs": 30,
+    "patience": 5,
+    "early_stop_metric": "val_bacc@10",
+    "batch_size": 256
+  },
+  "elapsed_hours": 2.24,
+  "models": {
+    "M1": {
+      "params": 110258,
+      "best_epoch": 18,
+      "epochs_trained": 23,
+      "best_val_bacc@10": 0.2519,
+      "test_bacc@10": 0.2481,
+      "test_bacc@5": 0.1283,
+      "test_bacc@1": 0.0207,
+      "test_macro_f1": 0.0118,
+      "test_top1_acc": 0.1373,
+      "test_loss": 3.7227
+    },
+    "E5": {
+      "params": 466034,
+      "best_epoch": 22,
+      "epochs_trained": 27,
+      "best_val_bacc@10": 0.2644,
+      "test_bacc@10": 0.2784,
+      "test_bacc@5": 0.1383,
+      "test_bacc@1": 0.0271,
+      "test_macro_f1": 0.0182,
+      "test_top1_acc": 0.1328,
+      "test_loss": 3.6868
+    },
+    "M2": {
+      "params": 466098,
+      "best_epoch": 22,
+      "epochs_trained": 27,
+      "best_val_bacc@10": 0.2821,
+      "test_bacc@10": 0.3005,
+      "test_bacc@5": 0.1692,
+      "test_bacc@1": 0.0336,
+      "test_macro_f1": 0.0272,
+      "test_top1_acc": 0.1186,
+      "test_loss": 3.6534
+    }
+  }
+}

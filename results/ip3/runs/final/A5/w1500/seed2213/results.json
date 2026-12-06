@@ -1,0 +1,109 @@
+{
+  "phase": "final/A5",
+  "seed": 2213,
+  "window_ms": 1500,
+  "train_cfg": {
+    "optimizer": "AdamW",
+    "lr": 0.0001,
+    "weight_decay": 0.01,
+    "grad_clip": 1.0,
+    "max_epochs": 30,
+    "patience": 5,
+    "min_epochs": 20,
+    "early_stop_metric": "val_bacc@10",
+    "batch_size": 256,
+    "amp": true,
+    "loader": "ContinuousWindowStream (batch düzeyinde tampon karıştırma)",
+    "train_workers": 4,
+    "schedule": "cosine",
+    "warmup_epochs": 2,
+    "min_lr_ratio": 0.05,
+    "augment": false
+  },
+  "members": {
+    "M1": {
+      "model": "M1",
+      "label_col": "label"
+    },
+    "E5": {
+      "model": "E5",
+      "label_col": "label"
+    },
+    "M2": {
+      "model": "M2",
+      "label_col": "label"
+    },
+    "M2_shuf": {
+      "model": "M2",
+      "label_col": "label_shuf4213"
+    }
+  },
+  "noise_input": false,
+  "model_configs": {
+    "M2": {
+      "conv_channels": 64,
+      "d_model": 128,
+      "n_heads": 4,
+      "n_layers": 2,
+      "ff_dim": 256,
+      "dropout": 0.1,
+      "downsample": 1
+    },
+    "E5_widths": [
+      88,
+      168,
+      336
+    ]
+  },
+  "elapsed_hours": 2.16,
+  "models": {
+    "M1": {
+      "params": 110258,
+      "best_epoch": 18,
+      "epochs_trained": 23,
+      "best_val_bacc@10": 0.2181,
+      "test_bacc@10": 0.2088,
+      "test_bacc@5": 0.1026,
+      "test_bacc@1": 0.02,
+      "test_macro_f1": 0.0074,
+      "test_top1_acc": 0.1365,
+      "test_loss": 3.7838
+    },
+    "E5": {
+      "params": 449794,
+      "best_epoch": 28,
+      "epochs_trained": 30,
+      "best_val_bacc@10": 0.2242,
+      "test_bacc@10": 0.2122,
+      "test_bacc@5": 0.1078,
+      "test_bacc@1": 0.0193,
+      "test_macro_f1": 0.0067,
+      "test_top1_acc": 0.1283,
+      "test_loss": 3.7806
+    },
+    "M2": {
+      "params": 450098,
+      "best_epoch": 26,
+      "epochs_trained": 30,
+      "best_val_bacc@10": 0.3083,
+      "test_bacc@10": 0.3286,
+      "test_bacc@5": 0.1869,
+      "test_bacc@1": 0.0377,
+      "test_macro_f1": 0.0333,
+      "test_top1_acc": 0.1313,
+      "test_loss": 3.6622
+    },
+    "M2_shuf": {
+      "params": 450098,
+      "best_epoch": 5,
+      "epochs_trained": 20,
+      "best_val_bacc@10": 0.2016,
+      "test_bacc@10": 0.1988,
+      "test_bacc@5": 0.1,
+      "test_bacc@1": 0.02,
+      "test_macro_f1": 0.0052,
+      "test_top1_acc": 0.1503,
+      "test_loss": 3.7824
+    }
+  }
+}

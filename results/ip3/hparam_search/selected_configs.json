@@ -1,0 +1,52 @@
+{
+  "rule": "her model için doğrulama BAcc@10'u en yüksek ayar (tek tohum)",
+  "seed": 2209,
+  "window_ms": 1500,
+  "configs_compared": [
+    "A1",
+    "A2",
+    "A3",
+    "A4",
+    "A0",
+    "A5",
+    "A6"
+  ],
+  "selected": {
+    "M1": {
+      "config": "A5",
+      "val_bacc@10": 0.2157,
+      "overrides": {
+        "lr": 0.0001,
+        "schedule": "cosine",
+        "warmup_epochs": 2,
+        "augment": false,
+        "min_epochs": 20
+      },
+      "learned": true
+    },
+    "E5": {
+      "config": "A5",
+      "val_bacc@10": 0.2216,
+      "overrides": {
+        "lr": 0.0001,
+        "schedule": "cosine",
+        "warmup_epochs": 2,
+        "augment": false,
+        "min_epochs": 20
+      },
+      "learned": true
+    },
+    "M2": {
+      "config": "A5",
+      "val_bacc@10": 0.3186,
+      "overrides": {
+        "lr": 0.0001,
+        "schedule": "cosine",
+        "warmup_epochs": 2,
+        "augment": false,
+        "min_epochs": 20
+      },
+      "learned": true
+    }
+  }
+}
