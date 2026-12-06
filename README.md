@@ -12,7 +12,7 @@ Projede, katılımcıların sesli kitap dinlerken kaydedilen MEG (manyetoensefal
 |---|---|---|
 | İP-1 | Veri erişimi, veri hattı ve sızıntı denetimi | ✅ Tamamlandı |
 | İP-2 | Referans modeller (M0, M1) ve zamanlama kontrolleri | ✅ Tamamlandı |
-| İP-3 | CNN–Transformer hibrit modeli (M2, E5) | ⏳ Sırada |
+| İP-3 | CNN–Transformer hibrit modeli (M2, E5) | ✅ Tamamlandı |
 | İP-4 | Kişiye uyarlanabilir model ve ayar seçimi (M3) | — |
 | İP-5 | Az veriyle uyarlama ve mimari karşılaştırma deneyleri | — |
 | İP-6 | Ablasyon, istatistik ve maliyet analizi | — |
@@ -26,10 +26,13 @@ meg-word-decoding/
 ├── .gitignore            # büyük veri dosyalarının repoya eklenmesini engeller
 ├── notebooks/
 │   ├── ip1_veri_hatti.ipynb
-│   └── ip2_referans_modelleer.ipynb
+│   ├── ip2_referans_modelleer.ipynb
+│   ├── ip3_uzun_pencere_veri.ipynb   # İP-3: sürekli sinyal arşivi (CPU)
+│   └── ip3_hibrit_model.ipynb        # İP-3: M2/E5, pencere seçimi, kaynak eğitimler (GPU)
 ├── results/
 │   ├── ip1/              # İP-1'in küçük sonuç tabloları
-│   └── ip2/              # İP-2'nin özet sonuç tabloları (CSV)
+│   ├── ip2/              # İP-2'nin özet sonuç tabloları (CSV)
+│   └── ip3/              # İP-3'ün seçim kayıtları ve sonuç tabloları (CSV/JSON)
 ├── configs/              # İP-2'den itibaren deney yapılandırmaları
 └── src/                  # İP-2'den itibaren ortak kod
 ```
@@ -144,6 +147,52 @@ Sonuç tabloları: `results/ip1/`.
 | `ip2_bolum7_timing_control.csv` | Zaman ekseni ters çevirme, karıştırma ve kaydırma kontrol sonuçları |
 | `ip2_bolum8_shuffle_tests.csv` | Orijinal, karıştırılmış ve uniform rastgele etiket birim testleri |
 | `ip2_bolum9_duration_grouped.csv` | Kelime/olay süresi gruplarına (`kisa_sure`, `orta_sure`, `uzun_sure`) göre doğruluk analizi |
+
+## İP-3'ü çalıştırma
+
+İP-3 iki not defterinden oluşur. Model ağırlıkları ve koşu kayıtları Drive'daki `MEG_2209A/ip3/` klasöründedir (bkz. DATA.md); tamamlanmış koşular yeniden eğitilmez, kayıttan okunur.
+
+1. **`notebooks/ip3_uzun_pencere_veri.ipynb`** (CPU yeterli): subj0'ın kayıtlarını bir kez indirip kesilmemiş sürekli sinyal olarak `ip3/continuous_pT/` klasörüne yazar (162 kayıt, 86,6 saat, ~48 GB). Bu arşivden kesilen 500 ms pencerelerin İP-1 arşiviyle bit düzeyinde aynı olduğu doğrulanır. Arşiv Drive'da hazır olduğu için yeniden çalıştırmak gerekmez.
+2. **`notebooks/ip3_hibrit_model.ipynb`** (L4 veya T4 GPU): *Çalışma zamanı → Tümünü çalıştır*. Bölüm 1 arşivi Colab'ın yerel diskine kopyalar (20–25 dk). Yalnız analiz için (eğitim yok) Bölüm 1'in başındaki `ONLY_EVAL_DATA` değerini `True` yapın; yalnız doğrulama ve test kayıtları kopyalanır (~2 dk).
+
+Oturum koparsa *Tümünü çalıştır* yeterlidir: her koşu her epoch sonunda kayıt alır, tamamlanmış koşular atlanır, yarım kalan koşu son epoch'tan devam eder.
+
+## İP-3 sonuçları
+
+Sonuç tabloları ve seçim kayıtları: `results/ip3/`. Bütün seçimler subj0'ın doğrulama oturumunda yapıldı; test sonuçları başvuruya göre subj0 için betimseldir.
+
+- **Veri hattı:** Yeni veri yükleyiciyle İP-2'nin M1 sonucu birebir yeniden üretildi (`BAcc@10 = 0,2649`).
+- **Modeller:** M1 110.258, E5 449.794, M2 450.098 parametre. E5–M2 farkı %0,068 (başvuru sınırı %5). M2'de konum bilgisi parametresiz sinüzoidal kodlamayla verildi; böylece eşleştirme her pencere uzunluğunda geçerli kaldı.
+- **Yalnız zamanlama referansı:** MEG kullanmadan, yalnız kelime süresi ve komşu kelimelere uzaklıkla doğrulamada `BAcc@10 = 0,54`.
+- **Pencere seçimi (3 tohum, doğrulama):** M2 500 ms 0,297 · 1000 ms 0,323 · 1500 ms 0,334. Önceden yazılan kurala göre **1500 ms** seçildi; karar süre grubu içi karıştırma kontrolüyle doğrulandı (net kazanç +0,042 ve +0,0016). M1 ve E5 1500 ms'de şans düzeyine indi.
+- **Hiperparametre araması (1500 ms, eşit bütçe):** 7 ayar (A0–A6); üç model için de **A5** seçildi (lr 1e-4, 2 epoch ısınma + kosinüs azaltma, erken durdurma en az 20 epoch'tan sonra).
+- **Kaynak eğitimler (1500 ms, A5, 5 tohum, `src_test`):**
+  - M2 `BAcc@10 = 0,316` (%95 GA 0,300–0,338) · E5 0,210 · M1 0,207 · M2_shuf 0,199
+  - Eşleştirilmiş farklar: M2−E5 **+0,107** (0,089–0,126) · M2−M1 +0,109 · M2−M2_shuf +0,117
+  - Tek pencere gecikmesi: M2 1,98 ms · M1/E5 0,75 ms
+- **Gürültü girdisi kontrolü:** M1 0,201 · E5 0,200 · M2 0,200; üç güven aralığı da şans düzeyini (0,20) içeriyor.
+- **Süre grupları (beş grup):** M2 her grupta grubun temel düzeyinin (M2_shuf) 0,05–0,15 üzerinde; M1 ve E5 temel düzeye yakın.
+- **Ek karşılaştırma, 500 ms (A0, 3 tohum, betimsel):** M2 0,327 · M1 0,268 · E5 0,263; M2−E5 +0,064 (0,041–0,082). 1500 ms'nin 500 ms'ye üstünlüğü testte görülmedi; pencere kararı doğrulama verisiyle verildiği için değiştirilmedi.
+
+Öneriden sapmalar ve gerekçeleri `results/ip3/deviations.csv` dosyasındadır (6 kayıt: `min_epochs`, `window_rule_condition3`, `window_confirm_shuffle`, `hparam_extension`, `r3_five_seeds`, `supplementary_500ms`).
+
+### `results/ip3/` içeriği
+
+| Dosya | İçerik |
+|---|---|
+| `run_info.json` | Çalıştırma ortamı, kütüphane sürümleri, veri sürümü, tohum |
+| `m1_reproduction.json` | İP-2 M1 sonucunun yeni veri hattıyla yeniden üretimi |
+| `model_configs.json`, `model_benchmark.csv` | Mimari yapılandırmalar, parametre sayıları; süre, bellek ve gecikme ön ölçümü |
+| `deviations.csv` | Öneriden sapmalar ve gerekçeleri |
+| `window_selection/` | Yalnız zamanlama referansı, pencere koşuları, pencere kararı (`window_decision.json`) ve karıştırma doğrulaması (`window_confirm.json`) |
+| `hparam_search/` | Denenen ayarlar ve her modelin seçilen ayarı (`selected_configs.json`) |
+| `final/ip3_summary.csv` | Kaynak eğitim sonuçları: model başına test/doğrulama BAcc@10, güven aralığı, Top-1, Macro-F1, gecikme |
+| `final/ip3_paired_differences.csv` | Eşleştirilmiş farklar ve bootstrap güven aralıkları |
+| `final/ip3_duration_groups.csv` | Beş süre grubunda test BAcc@10 |
+| `final/ip3_noise_control.csv` | Gürültü girdisi kontrolü |
+| `final/ip3_supplementary_500ms*.csv` | 500 ms ek karşılaştırma |
+| `final/final_config.json`, `final/final_summary.json` | Son eğitim yapılandırması ve özet |
+| `runs/<aşama>/w<pencere>/seed<tohum>/` | Her koşunun `results.json` ve `history.csv` dosyaları (model ağırlıkları ve test logitleri Drive'dadır) |
 
 ## Çalışma kuralları
 

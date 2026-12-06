@@ -9,7 +9,9 @@ Bu belge, ekibin ortak Google Drive klasöründe (`MyDrive/MEG_2209A`) tutulan b
 ```
 MEG_2209A/
 ├── windows_500ms_pT/               # pencere arşivi (226 dosya, ~28 GB)
-└── ip1/                            # İP-1 çıktıları ve ara dosyaları
+├── ip1/                            # İP-1 çıktıları ve ara dosyaları
+├── ip2/                            # İP-2 çıktıları ve M1 ağırlıkları
+└── ip3/                            # İP-3 sürekli sinyal arşivi, koşu kayıtları ve sonuçları
 ```
 
 ## İP-2'nin kullanacağı dosyalar
@@ -142,6 +144,41 @@ Bu değerler yalnızca kaynak eğitim kayıtlarından hesaplanmıştır.
 | `benchmark.json` | Koşu süresi ve bellek ön ölçümü |
 | `role_map.png`, `event_timing_drift.png` | Şekiller |
 | `record_headers.csv`, `word_events.parquet`, `word_sequences.json`, `normalization_sums_subj0_train.npz` | İP-1'in kaldığı yerden devam etmek için tuttuğu ara dosyalar; sonraki iş paketlerinde kullanılmaz |
+
+## İP-3 dosyaları (`ip3/`)
+
+İP-3, 1000 ve 1500 ms pencereler için ayrı arşiv üretmek yerine subj0'ın kayıtlarını **kesilmemiş sürekli sinyal** olarak saklar; pencereler eğitim sırasında istenen uzunlukta kesilir. Dosya adları İP-1 arşiviyle aynıdır (`archive_file`), pencere başlangıcı manifestteki `start` sütunudur. Normalizasyon İP-1'in `normalization_subj0_train.npz` dosyasıyla yapılır.
+
+| Yol | İçerik |
+|---|---|
+| `ip3/continuous_pT/<archive_file>` | subj0'ın 162 kaydının sürekli sinyali: `(örnek sayısı, 306)`, `float16`, pT / pT/cm, 250 Hz; toplam 86,6 saat, ~48 GB. Kanal sırası İP-1 arşiviyle aynı. |
+| `ip3/continuous_pT/_progress.csv` | Arşiv üretiminin ilerleme kaydı ve kayıt uzunlukları |
+| `ip3/long_windows/window_index.parquet` | Her pencerenin 500 / 1000 / 1500 ms'de kayda sığıp sığmadığı (hepsi sığıyor) |
+| `ip3/runs/<aşama>/w<pencere>/seed<tohum>/` | Her koşunun kaydı: `checkpoint.pt` (kaldığı yerden devam), `<model>_best.pt` (en iyi doğrulama ağırlıkları), `history.csv`, `results.json`, `test_logits.npz` (yalnız test yapılan aşamalar) |
+| `ip3/runs/final/A5/w1500/seed2209` … `seed2213` | **Kaynak modeller:** M1, E5, M2 ve M2_shuf'ın en iyi doğrulama ağırlıkları (1500 ms, A5) |
+| `ip3/runs/noise_control/A5/w1500/` | Gürültü girdisi kontrol koşuları |
+| `ip3/window_selection/`, `ip3/hparam_search/`, `ip3/final/` | Seçim kayıtları ve sonuç tabloları (repodaki `results/ip3/` ile aynı) |
+| `ip3/deviations.csv` | Öneriden sapmalar |
+
+Bir pencereyi sürekli arşivden kesme örneği:
+
+```python
+import numpy as np
+import pandas as pd
+from pathlib import Path
+
+BASE = Path("/content/drive/MyDrive/MEG_2209A")
+manifest = pd.read_parquet(BASE / "ip1" / "window_manifest.parquet")
+norm = np.load(BASE / "ip1" / "normalization_subj0_train.npz")
+
+row = manifest[manifest.participant_role == "source"].iloc[0]
+n_points = 375                                                   # 1500 ms (500 ms: 125, 1000 ms: 250)
+sig = np.load(BASE / "ip3" / "continuous_pT" / row.archive_file, mmap_mode="r")   # (örnek sayısı, 306)
+x = sig[row.start:row.start + n_points].T.astype(np.float32)    # (306, 375)
+x = (x - norm["mean"][:, None]) / norm["std"][:, None]
+```
+
+Eğitimde arşiv önce Colab'ın yerel diskine kopyalanır (`ip3_hibrit_model.ipynb`, Bölüm 1). Sürekli arşiv yalnız subj0'ı kapsar; diğer katılımcılar için `ip3_uzun_pencere_veri.ipynb` ile üretilebilir.
 
 ## Veri sürümü
 
