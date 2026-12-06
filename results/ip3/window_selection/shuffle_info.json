@@ -1,0 +1,26 @@
+{
+  "n_groups": 5,
+  "edges_sec": [
+    0.1,
+    0.12,
+    0.15,
+    0.19
+  ],
+  "group_sizes": [
+    60946,
+    46568,
+    70566,
+    62470,
+    66779
+  ],
+  "columns": {
+    "label_shuf3209": {
+      "shuffle_seed": 3209,
+      "fraction_changed": 0.9234
+    },
+    "label_shuf3210": {
+      "shuffle_seed": 3210,
+      "fraction_changed": 0.9224
+    }
+  }
+}

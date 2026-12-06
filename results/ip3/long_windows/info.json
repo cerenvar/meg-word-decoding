@@ -1,0 +1,36 @@
+{
+  "hf_revision": {
+    "pnpl/LibriBrain": "5a7c332b34fc7be329c4df3e527a41f67bfd878f",
+    "pnpl/LibriBrain2": "78443d024480c66bf340073c69bef50af8d1d335"
+  },
+  "preproc": "bads+headpos+sss+notch+bp+ds",
+  "unit": "pT (mag), pT/cm (grad)",
+  "dtype": "float16",
+  "layout": "(n_samples, 306), time-major",
+  "records": 162,
+  "total_hours": 86.57,
+  "window_ms": [
+    500,
+    1000,
+    1500
+  ],
+  "common_set_rule": "start + 1500 ms <= kayıt sonu",
+  "windows_by_role": {
+    "src_test": {
+      "windows": 2681,
+      "common": 2681,
+      "dropped": 0
+    },
+    "src_train": {
+      "windows": 307329,
+      "common": 307329,
+      "dropped": 0
+    },
+    "src_validation": {
+      "windows": 3052,
+      "common": 3052,
+      "dropped": 0
+    }
+  },
+  "ip1_bitwise_check_windows": 3240
+}

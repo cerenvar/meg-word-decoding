@@ -1,0 +1,54 @@
+{
+  "M1": {
+    "widths": [
+      32,
+      64,
+      128
+    ],
+    "kernels": [
+      7,
+      5,
+      3
+    ],
+    "dropout": 0.2,
+    "params": 110258
+  },
+  "E5": {
+    "widths": [
+      88,
+      168,
+      336
+    ],
+    "kernels": [
+      7,
+      5,
+      3
+    ],
+    "dropout": 0.2,
+    "params": 449794,
+    "matched_to": "M2",
+    "param_diff_vs_M2": 0.000675
+  },
+  "M2": {
+    "conv_channels": 64,
+    "d_model": 128,
+    "n_heads": 4,
+    "n_layers": 2,
+    "ff_dim": 256,
+    "dropout": 0.1,
+    "downsample": 1,
+    "conv_kernels": [
+      7,
+      5
+    ],
+    "positional_encoding": "sinusoidal (sabit, parametresiz)",
+    "norm_first": true,
+    "pooling": "temporal_mean",
+    "params": 450098
+  },
+  "window_ms": [
+    500,
+    1000,
+    1500
+  ]
+}

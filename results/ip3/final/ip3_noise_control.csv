@@ -1,0 +1,4 @@
+model,n_seeds,test_bacc@10_mean,ci_low,ci_high,ci_contains_chance
+M1,5,0.2006,0.1996,0.2058,True
+E5,5,0.1996,0.1985,0.2051,True
+M2,5,0.1999,0.1991,0.2048,True

@@ -1,0 +1,68 @@
+{
+  "seed": 2209,
+  "window_ms": 1500,
+  "base": {
+    "optimizer": "AdamW",
+    "lr": 0.0003,
+    "weight_decay": 0.01,
+    "grad_clip": 1.0,
+    "max_epochs": 30,
+    "patience": 5,
+    "min_epochs": 10,
+    "early_stop_metric": "val_bacc@10",
+    "batch_size": 256,
+    "amp": true,
+    "loader": "ContinuousWindowStream (batch düzeyinde tampon karıştırma)",
+    "train_workers": 4,
+    "schedule": "constant",
+    "warmup_epochs": 0,
+    "min_lr_ratio": 0.05,
+    "augment": false
+  },
+  "configs": {
+    "A1": {
+      "lr": 0.0003,
+      "schedule": "cosine",
+      "warmup_epochs": 2,
+      "augment": false
+    },
+    "A2": {
+      "lr": 0.001,
+      "schedule": "cosine",
+      "warmup_epochs": 2,
+      "augment": false
+    },
+    "A3": {
+      "lr": 0.001,
+      "schedule": "cosine",
+      "warmup_epochs": 2,
+      "augment": true
+    },
+    "A4": {
+      "lr": 0.0003,
+      "schedule": "cosine",
+      "warmup_epochs": 2,
+      "augment": true
+    },
+    "A0": {
+      "lr": 0.0003,
+      "schedule": "constant",
+      "warmup_epochs": 0,
+      "augment": false
+    },
+    "A5": {
+      "lr": 0.0001,
+      "schedule": "cosine",
+      "warmup_epochs": 2,
+      "augment": false,
+      "min_epochs": 20
+    },
+    "A6": {
+      "lr": 0.0003,
+      "schedule": "cosine",
+      "warmup_epochs": 5,
+      "augment": false,
+      "min_epochs": 20
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "features": [
+    "log_duration",
+    "log_gap_prev",
+    "log_gap_next",
+    "prev_missing",
+    "next_missing"
+  ],
+  "fitted_on": "src_train",
+  "evaluated_on": "src_validation",
+  "models": {
+    "logistic_regression": {
+      "bacc@10": 0.461,
+      "bacc@5": 0.2797,
+      "bacc@1": 0.068,
+      "macro_f1": 0.0483,
+      "top1_acc": 0.2254
+    },
+    "gradient_boosting": {
+      "bacc@10": 0.5397,
+      "bacc@5": 0.3627,
+      "bacc@1": 0.1216,
+      "macro_f1": 0.1031,
+      "top1_acc": 0.2389
+    }
+  },
+  "best_val_bacc@10": 0.5397
+}
