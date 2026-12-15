@@ -1,0 +1,8 @@
+control,mean_bacc10,std_bacc10,mean_bacc1,mean_macro_f1
+M3_A3_dur_shuffle,0.2222,0.0,0.0222,0.006
+M3_A3_noise,0.2225,0.0018,0.0222,0.0064
+M3_A3_real_MEG,0.2761,0.0209,0.0335,0.0202
+timing_a3_hgb,0.4232,0.0075,0.0906,0.0829
+timing_a3_logreg,0.4331,0.0024,0.0657,0.0402
+timing_src_hgb,0.6551,0.0002,0.1803,0.1211
+timing_src_logreg,0.5738,0.0,0.0878,0.0591

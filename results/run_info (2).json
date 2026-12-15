@@ -1,0 +1,31 @@
+{
+  "date_utc": "2026-12-15T00:14:56+00:00",
+  "python": "3.13.18",
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "device": "Tesla T4",
+  "torch": "2.14.1+cu130",
+  "source_seeds": [
+    2209,
+    2210,
+    2211,
+    2212,
+    2213
+  ],
+  "eval_subjects": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "n_eval_subjects": 12,
+  "n_prediction_npz_files": 180,
+  "eval_test_tuning_used": false
+}

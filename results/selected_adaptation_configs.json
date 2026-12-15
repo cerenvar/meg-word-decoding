@@ -1,0 +1,138 @@
+{
+  "date_utc": "2026-12-12T10:45:14+00:00",
+  "window_ms": 1500,
+  "n_points": 375,
+  "source_checkpoint_pattern": "ip3/runs/final/A5/w1500/seed{seed}/M2_best.pt",
+  "source_seeds": [
+    2209,
+    2210,
+    2211,
+    2212,
+    2213
+  ],
+  "dev_subjects_used": [
+    13,
+    14,
+    15,
+    16,
+    17,
+    19,
+    20,
+    22
+  ],
+  "eval_subjects_untouched": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "budget_definitions": {
+    "A1_5dk": "Oturum 11'de ilk kelime başlangıcından itibaren ilk 300 saniye içine sığan 1500 ms pencereler",
+    "A2_tam": "Oturum 11'deki 1500 ms'ye sığan tüm pencereler (~12 dakika)"
+  },
+  "adapter_architecture": {
+    "type": "Houlsby bottleneck adapter (4 yuva: 2 katman x [adapter_attn, adapter_ff])",
+    "d_model": 128,
+    "bottleneck_dim": 16,
+    "activation": "GELU",
+    "dropout": 0.1,
+    "up_proj_init": "zeros (sıfır-başlatma, takıldığı anda M2 ile özdeş çıktı)",
+    "trainable_params_m3": 16960,
+    "trainable_pct_m3": 3.63
+  },
+  "optimizer": "AdamW (weight_decay=1e-2, grad_clip=1.0, CosineAnnealingLR eta_min=0.05*lr, AMP fp16)",
+  "locked_configs": {
+    "A1_5dk": {
+      "S0_zero_shot": {
+        "lr": 0.0,
+        "epochs": 0,
+        "batch_size": 64,
+        "weight_decay": 0.0,
+        "grad_clip": 1.0,
+        "bottleneck": 0,
+        "dropout": 0.1,
+        "train_head": false
+      },
+      "S1_head": {
+        "lr": 0.003,
+        "epochs": 10,
+        "batch_size": 64,
+        "weight_decay": 0.01,
+        "grad_clip": 1.0,
+        "bottleneck": 0,
+        "dropout": 0.1,
+        "train_head": true
+      },
+      "M3_houlsby": {
+        "lr": 0.003,
+        "epochs": 15,
+        "batch_size": 64,
+        "weight_decay": 0.01,
+        "grad_clip": 1.0,
+        "bottleneck": 16,
+        "dropout": 0.1,
+        "train_head": false
+      },
+      "S3_full_ft": {
+        "lr": 0.0003,
+        "epochs": 10,
+        "batch_size": 64,
+        "weight_decay": 0.01,
+        "grad_clip": 1.0,
+        "bottleneck": 0,
+        "dropout": 0.1,
+        "train_head": true
+      }
+    },
+    "A2_tam": {
+      "S0_zero_shot": {
+        "lr": 0.0,
+        "epochs": 0,
+        "batch_size": 64,
+        "weight_decay": 0.0,
+        "grad_clip": 1.0,
+        "bottleneck": 0,
+        "dropout": 0.1,
+        "train_head": false
+      },
+      "S1_head": {
+        "lr": 0.001,
+        "epochs": 20,
+        "batch_size": 64,
+        "weight_decay": 0.01,
+        "grad_clip": 1.0,
+        "bottleneck": 0,
+        "dropout": 0.1,
+        "train_head": true
+      },
+      "M3_houlsby": {
+        "lr": 0.001,
+        "epochs": 25,
+        "batch_size": 64,
+        "weight_decay": 0.01,
+        "grad_clip": 1.0,
+        "bottleneck": 16,
+        "dropout": 0.1,
+        "train_head": false
+      },
+      "S3_full_ft": {
+        "lr": 0.0003,
+        "epochs": 10,
+        "batch_size": 64,
+        "weight_decay": 0.01,
+        "grad_clip": 1.0,
+        "bottleneck": 0,
+        "dropout": 0.1,
+        "train_head": true
+      }
+    }
+  }
+}
