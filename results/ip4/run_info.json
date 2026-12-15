@@ -1,0 +1,25 @@
+{
+  "date_utc": "2026-12-12T10:45:14+00:00",
+  "python": "3.13.18",
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "device": "Tesla T4",
+  "torch": "2.14.1+cu130",
+  "source_seeds": [
+    2209,
+    2210,
+    2211,
+    2212,
+    2213
+  ],
+  "dev_subjects": [
+    13,
+    14,
+    15,
+    16,
+    17,
+    19,
+    20,
+    22
+  ],
+  "eval_subjects_touched": false
+}
