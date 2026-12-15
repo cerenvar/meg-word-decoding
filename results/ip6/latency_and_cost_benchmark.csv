@@ -1,0 +1,6 @@
+Model_Kosul,Toplam_Param,Egitilen_Param,Egitilen_Oran_Yuzde,Kisi_Basi_Depolama_KB,Uyarlama_Suresi_sn,BAcc10_12eval,GPU_Latency_B1_ms,GPU_Latency_B64_ms_per_sample,CPU_Latency_B1_ms,GPU_Peak_VRAM_B64_MB
+E1: M1 Temporal CNN (A3-S3),110258,110258,100.0,441.0,2.86,0.2246,0.858,0.035,1.534,50.42
+E5: Param-Eşit CNN (A3-S3),449794,449794,100.0,1799.2,4.2,0.2246,0.619,0.057,3.24,121.92
+E2: M2 CNN-Transformer (A3-S3),450098,450098,100.0,1800.4,8.59,0.2926,1.27,0.071,4.125,59.1
+E4: M2 Yalnız Başlık (A3-S1),450098,6450,1.43,25.8,9.37,0.2784,1.414,0.072,3.926,59.1
+E3: M3 Houlsby Adaptör (A3-S2),467058,16960,3.63,67.8,17.17,0.2761,2.545,0.079,6.264,59.17

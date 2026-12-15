@@ -1,0 +1,7 @@
+Model,Kapsam,BAcc@1,BAcc@10,BAcc@10_Gurultu,BAcc@10_Sure_Karistirma,Macro_F1,Egitilen_Param
+M0 (LinearMean - Kaynak Ref.),"subj0 src_test (500ms, IP-2)",0.1503,0.2000,—,—,0.0052,Doğrusal
+M1 (Temporal CNN),"12 eval A3-S3 (1500ms, IP-5)",0.0222,0.2246 ± 0.0023,"0.201 (src, IP-3)",—,0.006,110.258 (%100)
+E5 (Parametre-Eşit CNN),"12 eval A3-S3 (1500ms, IP-5)",0.0222,0.2246 ± 0.0023,"0.200 (src, IP-3)",—,0.0061,449.794 (%100)
+"M2 (CNN-Transformer, A0 Sıfır-Atış)","12 eval A0 (1500ms, IP-5)",0.0279,0.2656 ± 0.0213,"0.200 (src, IP-3)",0.2223 (M2_shuf),0.0202,0 (%0.00)
+"M2 (CNN-Transformer, A3-S3 Tam Ayar)","12 eval A3-S3 (1500ms, IP-5)",0.0374,0.2926 ± 0.0260,"0.200 (src, IP-3)","0.199 (src, IP-3)",0.0245,450.098 (%100)
+"M3 (Houlsby Adaptör, A3-S2)","12 eval A3-S2 (1500ms, IP-5)",0.0335,0.2761 ± 0.0209,0.2225 ± 0.0018,0.2222 ± 0.0000,0.0202,16.960 (%3.63)

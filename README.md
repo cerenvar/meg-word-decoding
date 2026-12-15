@@ -15,7 +15,7 @@ Projede, katılımcıların sesli kitap dinlerken kaydedilen MEG (manyetoensefal
 | İP-3 | CNN–Transformer hibrit modeli (M2, E5) | ✅ Tamamlandı |
 | İP-4 | Kişiye uyarlanabilir model ve ayar seçimi (M3) | ✅ Tamamlandı |
 | İP-5 | Az veriyle uyarlama ve mimari karşılaştırma deneyleri | ✅ Tamamlandı |
-| İP-6 | Ablasyon, istatistik ve maliyet analizi | — |
+| İP-6 | Ablasyon, istatistik ve maliyet analizi | ✅ Tamamlandı |
 
 ## Repo yapısı
 
@@ -286,6 +286,33 @@ Tüm deneyler daha önce hiç ayar aramasında kullanılmamış 12 değerlendirm
 | `deviations.csv`, `run_info.json` | İP-4 + İP-5 kümülatif sapma kayıtları ve çalıştırma ortamı bilgileri |
 
 *(Not: İP-6 sınıf, kelime ve sözcük türü bazlı derin hata analizi için üretilen 180 adet sıkıştırılmış `y_true` + `float16` logit dosyası ortak Drive'da `MEG_2209A/ip5/predictions/*.npz` altındadır.)*
+
+
+## İP-6'yı çalıştırma
+1. `notebooks/ip6_ablasyon_hata_maliyet.ipynb` dosyasını Colab'da açın ve **T4 GPU** seçin.
+2. Tüm hücreleri sırayla çalıştırın: İP-1 sızıntı doğrulaması, İP-5 istatistiklerinin bağımsız yeniden üretimi, E1–E5 / M0–M3 tablo birleştirme, Drive'daki 180 `.npz` tahmin dosyasından derin hata analizi ve T4 GPU/CPU çıkarım gecikmesi ölçümü yeniden model eğitimi gerektirmeden (~2–3 dk) tamamlanır.
+
+## İP-6 sonuçları
+Özet tablolar, bağımsız doğrulama kaydı, konsolide sapma listesi ve 300 DPI grafikler: `results/ip6/` (yedek: `MEG_2209A/ip6/`).
+- **Bağımsız yeniden çalıştırma doğrulaması:** İP-1'in 8/8 sızıntı testi `PASS` olarak doğrulandı. İP-5'teki 12 eval katılımcısının 5-tohum ortalamalarından Wilcoxon, Friedman (`S1: p=0,0177`, `M3: p=0,1386`, `S3: p=0,0044`), Holm düzeltmesi ve 10.000 bootstrap %95 GA değerleri sıfırdan yeniden üretildi (maks. ortalama fark `5e-5`). İP-1–İP-5 arası 26 sapma kaydı `all_deviations_consolidated.csv` dosyasında birleştirildi.
+- **Derin hata analizi (12 eval × 5 tohum, 45/50 mevcut sınıf):**
+  - `eval_test`'te 0 örnekli 5 sınıf doğrulandı; 45-sınıf ampirik şans tabanı (`10/45 = 0,2222`) tüm analizlerde referans alındı.
+  - Kaynak eğitim kelime sıklığı ile Top-10 doğruluğu arasında güçlü pozitif Spearman korelasyonu bulundu (**M3:** `r = 0,651, p < 0,0001`; **S3:** `r = 0,626, p < 0,0001`).
+  - **Sözcük türü analizi:** İşlev kelimelerinde (`n = 39`, örn. *the, and, of, he, to*) ortalama Top-10 doğruluk A0'da `0,2977`, M3'te `0,3123`, S3'te `0,3258` iken; içerik kelimelerinde (`n = 6`) sırasıyla `0,0579`, `0,0407` ve `0,0768` düzeyinde kaldı.
+- **Çıkarım gecikmesi ve maliyet (Tesla T4 GPU & CPU, 1500 ms pencere):**
+  - Tek örnek GPU gecikmesi (`batch=1`): M1 `0,858 ms` · E5 `0,619 ms` · M2 (S3) `1,270 ms` · M2 (S1) `1,414 ms` · M3 (Houlsby) `2,545 ms` (CPU: `1,53–6,26 ms`; tepe VRAM `50–122 MB`).
+  - M3, kişi başına yalnızca **67,8 KB** (%3,63 = 16.960 parametre) depolama maliyetiyle tam ince ayara (S3: **1.800 KB**) göre **26,5 kat** depolama avantajı sunmaktadır.
+
+### `results/ip6/` içeriği
+| Dosya | İçerik |
+| :--- | :--- |
+| `run_info.json`, `reproducibility_audit.json` | Çalışma ortamı ve bağımsız istatistiksel doğrulama raporu |
+| `ip6_verified_hypothesis_tests.csv`, `ip6_verified_friedman_h3.csv` | Bağımsız olarak yeniden üretilmiş Wilcoxon, Holm, bootstrap ve Friedman tabloları |
+| `all_deviations_consolidated.csv` | İP-1–İP-5 kümülatif sapma kayıtları (26 kayıt) |
+| `final_e1_e5_matrix.csv`, `final_m0_m3_comparison.csv` | Proje önerisi Bölüm 5 E1–E5 deney matrisi ve M0–M3 nihai karşılaştırma tablosu |
+| `class_error_analysis.csv`, `word_type_analysis.csv`, `subject_error_variance.csv` | Sınıf/kelime, içerik–işlev kelimesi ve katılımcı bazlı hata/varyans tabloları |
+| `latency_and_cost_benchmark.csv` | T4 GPU/CPU çıkarım gecikmesi, VRAM ve depolama maliyeti ölçümleri |
+| `figures/fig4_class_error_and_frequency.png`, `fig5_word_type_and_subject_variance.png`, `fig6_accuracy_cost_pareto.png` | 300 DPI hata analizi ve doğruluk–maliyet Pareto grafikleri |
 
 ## Çalışma kuralları
 

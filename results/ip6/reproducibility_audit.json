@@ -1,0 +1,33 @@
+{
+  "leakage_tests_passed": true,
+  "matched_hypotheses_checked": 12,
+  "max_abs_diff_mean_diff": 5e-05,
+  "max_abs_diff_p_raw": 0.004883,
+  "friedman_reproduced": [
+    {
+      "strategy": "S1_head",
+      "n": 12,
+      "k": 4,
+      "chi2": 10.100000000000023,
+      "p_value": 0.017734947753727963,
+      "kendall_W": 0.28055555555555617
+    },
+    {
+      "strategy": "M3_houlsby",
+      "n": 12,
+      "k": 4,
+      "chi2": 5.5,
+      "p_value": 0.1386386173824151,
+      "kendall_W": 0.1527777777777778
+    },
+    {
+      "strategy": "S3_full_ft",
+      "n": 12,
+      "k": 4,
+      "chi2": 13.100000000000023,
+      "p_value": 0.0044252653584310716,
+      "kendall_W": 0.36388888888888954
+    }
+  ],
+  "status": "CHECK"
+}
