@@ -1,0 +1,6 @@
+Deney,Model_Kosul,CNN,Transformer,Adaptor,Hipotez,Egitilen_Param,BAcc@10,GA_95,BAcc@1,Macro_F1,Sure_sn
+E1,M1 Temporal CNN (A3-S3),Evet,Hayır,Hayır,"AS1, H1",110.258 (%100),0.2246 ± 0.0023,"[0.2233, 0.2258]",0.0222,0.006,2.86
+E2,M2 CNN-Transformer (A3-S3),Evet,Evet,Hayır,"AS1, H1",450.098 (%100),0.2926 ± 0.0260,"[0.2785, 0.3065]",0.0374,0.0245,8.59
+E3,M3 Houlsby Adaptör (A3-S2),Evet,Evet,Evet,"AS2, AS3, H2, H3",16.960 (%3.63),0.2761 ± 0.0209,"[0.2646, 0.2870]",0.0335,0.0202,17.17
+E4,M2 Yalnız Başlık (A3-S1),Evet,Evet,Hayır,AS4,6.450 (%1.43),0.2784 ± 0.0222,"[0.2660, 0.2901]",0.033,0.0231,9.37
+E5,Parametre-Eşit CNN (A3-S3),Evet,Hayır,Hayır,H4,449.794 (%100),0.2246 ± 0.0023,"[0.2235, 0.2259]",0.0222,0.0061,4.2
