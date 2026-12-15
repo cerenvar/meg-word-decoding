@@ -35,7 +35,9 @@ meg-word-decoding/
 ├── results/
 │   ├── ip1/              # İP-1'in küçük sonuç tabloları
 │   ├── ip2/              # İP-2'nin özet sonuç tabloları (CSV)
-│   └── ip3/              # İP-3'ün seçim kayıtları ve sonuç tabloları (CSV/JSON)
+│   ├── ip3/              # İP-3'ün seçim kayıtları ve sonuç tabloları (CSV/JSON)
+│   ├── ip4/              # İP-4'ün kilitli ayarları, dev arama/doğrulama tabloları ve grafiği
+│   └── ip5/              # İP-5'in 12 eval sonuç/hipotez tabloları, sapma kaydı ve rapor grafikleri
 ├── configs/              # İP-2'den itibaren deney yapılandırmaları
 └── src/                  # İP-2'den itibaren ortak kod
 ```
@@ -48,8 +50,8 @@ Ham veri ve büyük ara dosyalar bu repoda bulunmaz. Veri setinin lisans koşull
 
 | Nerede | Ne |
 | :--- | :--- |
-| Bu repo | Kod, not defterleri, küçük sonuç tabloları, belgeler |
-| Ortak Drive klasörü | Pencere arşivi, pencere listesi (manifest), sürekli sinyaller, ara dosyalar, model ağırlıkları, İP-4/İP-5 çıktıları |
+| Bu repo | Kod, not defterleri, küçük sonuç tabloları ve grafikleri (`results/ip1–ip5/`), belgeler |
+| Ortak Drive klasörü | Pencere arşivi, pencere listesi (manifest), sürekli sinyaller (`ip3/`, `ip4/`), model ağırlıkları ve İP-5 tahmin logitleri (`ip5/predictions/*.npz`) |
 | Hugging Face (LibriBrain100) | Ham MEG kayıtları ve kelime olay dosyaları |
 
 ### Kullanılan veri sürümü
@@ -206,7 +208,7 @@ Sonuç tabloları ve seçim kayıtları: `results/ip3/`. Bütün seçimler `subj
 
 ## İP-4 sonuçları
 
-Çıktılar ve kilitli ayarlar ortak Drive klasöründeki `MEG_2209A/ip4/` dizinindedir. Tüm ayar seçimi ve mimari ablasyonlar yalnızca 8 geliştirme (`dev`) katılımcısında (`[13, 14, 15, 16, 17, 19, 20, 22]`) yapıldı.
+Özet sonuç tabloları, kilitli ayarlar ve geliştirme grafiği: `results/ip4/` (1500 ms sürekli sinyal arşivi `continuous_pT/` ve pencere dizini `long_windows/window_index.parquet` ortak Drive klasöründeki `MEG_2209A/ip4/` altındadır). Tüm ayar seçimi ve mimari ablasyonlar yalnızca 8 geliştirme (`dev`) katılımcısında (`[13, 14, 15, 16, 17, 19, 20, 22]`) yapıldı.
 
 - **M3 mimarisi ve sıfır-başlatma:** M2'nin 4 adaptör yuvasına (`encoder.layers.{0,1}.{adapter_attn, adapter_ff}`) darboğaz tabanlı Houlsby adaptörleri (`128 → 16 → 128`, GELU, `dropout=0,1`, `up_proj` sıfır-başlatmalı) eklendi. `seed2209` kontrol noktası `subj0 src_test` üzerinde `BAcc@10 = 0,3078` ile birebir doğrulandı; adaptörler takıldığında maksimum logit farkı `0,00e+00` kaldı. Omurga ve başlık dondurulduğunda eğitilebilir parametre sayısı `16.960 / 467.058` (**%3,63**, başvuru sınırı `%10`).
 - **1500 ms hedef veri arşivi:** 20 hedef katılımcı için üretilen sürekli dosyalar İP-1'in 500 ms pencereleriyle bit düzeyinde doğrulandı (`dev_adapt: 5.394`, `dev_select: 5.545`, `eval_adapt: 15.696`, `eval_test: 16.368` pencere; `eval` kaybı `0`).
@@ -217,17 +219,19 @@ Sonuç tabloları ve seçim kayıtları: `results/ip3/`. Bütün seçimler `subj
   - `A1_5dk` (~309 pencere): `S0 = 0,2893 ± 0,0021` · `S1 = 0,2955 ± 0,0093` (`lr=3e-3, ep=10`) · `M3 = 0,3010 ± 0,0152` (`b=16, lr=3e-3, ep=15`) · `S3 = 0,3160 ± 0,0135` (`lr=3e-4, ep=10`)
   - `A2_tam` (~12 dk, ~675 pencere): `S0 = 0,2893 ± 0,0021` · `S1 = 0,3325 ± 0,0066` (`lr=1e-3, ep=20`) · `M3 = 0,3303 ± 0,0062` (`b=16, lr=1e-3, ep=25`) · `S3 = 0,3414 ± 0,0049` (`lr=3e-4, ep=10`)
 
-Kilitli ayarlar `MEG_2209A/ip4/selected_adaptation_configs.json`, sapma kayıtları `MEG_2209A/ip4/deviations.csv` dosyasındadır.
+Kilitli ayarlar `results/ip4/selected_adaptation_configs.json`, sapma kayıtları `results/ip4/deviations.csv` dosyasındadır.
 
-### `MEG_2209A/ip4/` içeriği (Drive)
+### `results/ip4/` içeriği
 
 | Dosya / Klasör | İçerik |
 | :--- | :--- |
-| `continuous_pT/`, `long_windows/window_index.parquet` | 20 hedef katılımcı için 1500 ms sürekli MEG arşivi ve pencere dizini |
 | `selected_adaptation_configs.json` | İP-5'e devredilen kilitli hiperparametreler (`A1_5dk`, `A2_tam`) |
 | `hparam_search/step5a_summary.csv`, `step5b_summary.csv` | 86 ayarlık geliştirme araması ve mekânsal adaptör ablasyonu |
-| `final_dev_5seed/dev_5seed_*.csv`, `dev_5seed_comparison.png` | 5 tohumlu geliştirme doğrulama tabloları ve grafiği |
+| `final_dev_5seed/dev_5seed_summary.csv`, `dev_5seed_per_subject.csv` | 5 tohumlu geliştirme doğrulama özet ve katılımcı bazlı tabloları |
+| `final_dev_5seed/dev_5seed_comparison.png` | 5 tohumlu geliştirme karşılaştırma grafiği |
 | `deviations.csv`, `run_info.json` | İP-4 sapma kayıtları ve çalıştırma ortamı bilgileri |
+
+*(Not: Büyük 1500 ms sürekli sinyaller `MEG_2209A/ip4/continuous_pT/` ve pencere dizini `MEG_2209A/ip4/long_windows/window_index.parquet` ortak Drive'dadır.)*
 
 ## İP-5'i çalıştırma
 
@@ -238,7 +242,9 @@ Kilitli ayarlar `MEG_2209A/ip4/selected_adaptation_configs.json`, sapma kayıtla
 
 ## İP-5 sonuçları
 
-Tüm deneyler daha önce hiç ayar aramasında kullanılmamış 12 değerlendirme katılımcısı (`subj1–12`, R2 B planı) ve 5 kaynak tohumu (`seed2209–2213`, R3 B planı) üzerinde tek seferde koşuldu (`1.260` deney kaydı, `180/180` `.npz` logit dosyası `MEG_2209A/ip5/` altında). Tüm `eval_test` oturumlarında (`1.364` pencere/kişi) 50 kelimenin 45'i mevcut olduğundan 45-sınıf ampirik tabanı `10/45 = 0,2222`'dir (`M2_shuf = 0,2223` ve `M3_A3_dur_shuffle = 0,2222` bu değerle dört basamağa kadar örtüşmektedir).
+Özet sonuç tabloları, istatistiksel hipotez testleri ve rapor grafikleri: `results/ip5/` (İP-6 hata analizi için üretilen `180/180` sıkıştırılmış `.npz` tahmin dosyası ortak Drive klasöründeki `MEG_2209A/ip5/predictions/` altındadır).
+
+Tüm deneyler daha önce hiç ayar aramasında kullanılmamış 12 değerlendirme katılımcısı (`subj1–12`, R2 B planı) ve 5 kaynak tohumu (`seed2209–2213`, R3 B planı) üzerinde tek seferde koşuldu (`1.260` deney kaydı). Tüm `eval_test` oturumlarında (`1.364` pencere/kişi) 50 kelimenin 45'i mevcut olduğundan 45-sınıf ampirik tabanı `10/45 = 0,2222`'dir (`M2_shuf = 0,2223` ve `M3_A3_dur_shuffle = 0,2222` bu değerle dört basamağa kadar örtüşmektedir).
 
 - **Sıfır-atış (`A0`, 0 dk):** `M2 = 0,2656 ± 0,0213` (%95 GA `0,2541–0,2770`) · `E5 = 0,2330 ± 0,0101` · `M1 = 0,2278 ± 0,0050` · `M2_shuf = 0,2223 ± 0,0004`.
 - **Uyarlama verisi–doğruluk eğrisi (`A0: 0 dk` → `A1: 4,96 dk` → `A2: 9,98 dk` → `A3: 21,57 dk`, ort. `BAcc@10`):**
@@ -267,7 +273,7 @@ Tüm deneyler daha önce hiç ayar aramasında kullanılmamış 12 değerlendirm
   - **H3 (Kısmen desteklendi):** `S3` için veri arttıkça anlamlı yükselme gözlendi (`A2` ve `A3` vs `A0`: `p_Holm ≤ 0,0098`); en düşük `A1` (~5 dk) düzeyinde hiçbir strateji Holm sonrası anlamlı kazanca ulaşmadı.
   - **H5 (Kısmen desteklendi):** `M3` gerçek MEG, gürültü (`+0,0536`) ve süre-içi karıştırma (`+0,0539`) kontrollerini 12/12 katılımcıda geçti (`p_Holm = 0,0029`, `r_rb = 1,000`), ancak yalnız zamanlama üst referansını aşmadı.
 
-### `MEG_2209A/ip5/` içeriği (Drive — İP-6 devir paketi)
+### `results/ip5/` içeriği
 
 | Dosya / Klasör | İçerik |
 | :--- | :--- |
@@ -276,9 +282,10 @@ Tüm deneyler daha önce hiç ayar aramasında kullanılmamış 12 değerlendirm
 | `step4_h5_controls.csv`, `step4_timing_only.csv`, `step4_h5_summary_12eval.csv` | Gürültü, süre-içi karıştırma ve yalnız zamanlama kontrol sonuçları |
 | `eval_12subj_per_subject_bacc10.csv` | 12 katılımcı bazlı 5-tohum ortalama `BAcc@10` tablosu |
 | `ip5_hypothesis_tests.csv`, `ip5_friedman_h3.csv`, `ip5_master_summary_table.csv` | Wilcoxon, Friedman, Holm, bootstrap GA ve ana özet tabloları |
-| `predictions/*.npz` (180 dosya) | İP-6 sınıf/kelime/sözcük türü hata analizi için `y_true` ve `float16` model logitleri |
 | `figures/fig1_adaptation_curve.png`, `fig2_arch_and_controls.png`, `fig3_per_subject_distribution.png` | 300 DPI rapor grafikleri |
 | `deviations.csv`, `run_info.json` | İP-4 + İP-5 kümülatif sapma kayıtları ve çalıştırma ortamı bilgileri |
+
+*(Not: İP-6 sınıf, kelime ve sözcük türü bazlı derin hata analizi için üretilen 180 adet sıkıştırılmış `y_true` + `float16` logit dosyası ortak Drive'da `MEG_2209A/ip5/predictions/*.npz` altındadır.)*
 
 ## Çalışma kuralları
 
