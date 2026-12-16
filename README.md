@@ -17,9 +17,6 @@ Projede, katılımcıların sesli kitap dinlerken kaydedilen MEG (manyetoensefal
 | İP-5 | Az veriyle uyarlama ve mimari karşılaştırma deneyleri | ✅ Tamamlandı |
 | İP-6 | Ablasyon, istatistik ve maliyet analizi | ✅ Tamamlandı |
 
-## Repo yapısı
-
-```text
 meg-word-decoding/
 ├── README.md
 ├── DATA.md
@@ -31,16 +28,17 @@ meg-word-decoding/
 │   ├── ip3_uzun_pencere_veri.ipynb           # İP-3: sürekli sinyal arşivi (CPU)
 │   ├── ip3_hibrit_model.ipynb                # İP-3: M2/E5, pencere seçimi, kaynak eğitimler (GPU)
 │   ├── ip4_uyarlama_ayar.ipynb               # İP-4: 1500 ms hedef veri, M3 Houlsby ve dev ayar seçimi (GPU)
-│   └── ip5_uyarlama_ve_mimari_deneyler.ipynb # İP-5: 12 eval uyarlama eğrisi, E1–E5 ve H1–H5 testleri (GPU)
+│   ├── ip5_uyarlama_ve_mimari_deneyler.ipynb # İP-5: 12 eval uyarlama eğrisi, E1–E5 ve H1–H5 testleri (GPU)
+│   └── ip6_ablasyon_hata_maliyet.ipynb       # İP-6: bağımsız doğrulama, ablasyon, derin hata ve maliyet analizi (GPU)
 ├── results/
 │   ├── ip1/              # İP-1'in küçük sonuç tabloları
 │   ├── ip2/              # İP-2'nin özet sonuç tabloları (CSV)
 │   ├── ip3/              # İP-3'ün seçim kayıtları ve sonuç tabloları (CSV/JSON)
 │   ├── ip4/              # İP-4'ün kilitli ayarları, dev arama/doğrulama tabloları ve grafiği
-│   └── ip5/              # İP-5'in 12 eval sonuç/hipotez tabloları, sapma kaydı ve rapor grafikleri
+│   ├── ip5/              # İP-5'in 12 eval sonuç/hipotez tabloları, sapma kaydı ve rapor grafikleri
+│   └── ip6/              # İP-6'nın doğrulama kayıtları, ablasyon/hata/maliyet tabloları ve grafikleri
 ├── configs/              # İP-2'den itibaren deney yapılandırmaları
 └── src/                  # İP-2'den itibaren ortak kod
-```
 
 ## Veri
 
@@ -50,8 +48,8 @@ Ham veri ve büyük ara dosyalar bu repoda bulunmaz. Veri setinin lisans koşull
 
 | Nerede | Ne |
 | :--- | :--- |
-| Bu repo | Kod, not defterleri, küçük sonuç tabloları ve grafikleri (`results/ip1–ip5/`), belgeler |
-| Ortak Drive klasörü | Pencere arşivi, pencere listesi (manifest), sürekli sinyaller (`ip3/`, `ip4/`), model ağırlıkları ve İP-5 tahmin logitleri (`ip5/predictions/*.npz`) |
+| Bu repo | Kod, not defterleri, küçük sonuç tabloları ve grafikleri (`results/ip1–ip6/`), belgeler |
+| Ortak Drive klasörü | Pencere arşivi, pencere listesi (manifest), sürekli sinyaller (`ip3/`, `ip4/`), model ağırlıkları, İP-5 tahmin logitleri (`ip5/predictions/*.npz`) ve İP-6 çıktı yedekleri (`ip6/`) |
 | Hugging Face (LibriBrain100) | Ham MEG kayıtları ve kelime olay dosyaları |
 
 ### Kullanılan veri sürümü
