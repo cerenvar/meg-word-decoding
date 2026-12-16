@@ -1,17 +1,19 @@
 # Veri açıklaması
 
-Bu belge, ekibin ortak Google Drive klasöründe (`MyDrive/MEG_2209A`) tutulan büyük veri dosyalarını ve İP-1'in çıktılarını açıklar. Bu dosyalar boyutları ve veri setinin lisans koşulları nedeniyle repoda bulunmaz. İP-1'in küçük sonuç tabloları ayrıca repodaki `results/ip1/` klasöründedir.
+Bu belge, ekibin ortak Google Drive klasöründe (`MyDrive/MEG_2209A`) tutulan büyük veri dosyalarını ve iş paketlerinin çıktılarını açıklar. Bu dosyalar boyutları ve veri setinin lisans koşulları nedeniyle repoda bulunmaz. İş paketlerinin küçük sonuç tabloları ve grafikleri ayrıca repodaki `results/ip1/`–`results/ip5/` klasörlerindedir.
 
 **İP-1'in çıktıları salt okunurdur.** Sonraki iş paketleri bu dosyaları okur, üzerine yazmaz. İP-1'de değişiklik gerekirse yeni bir sürüm klasörü (`ip1_v2`) üretilir.
 
 ## Klasör yapısı
 
-```
+```text
 MEG_2209A/
 ├── windows_500ms_pT/               # pencere arşivi (226 dosya, ~28 GB)
 ├── ip1/                            # İP-1 çıktıları ve ara dosyaları
 ├── ip2/                            # İP-2 çıktıları ve M1 ağırlıkları
-└── ip3/                            # İP-3 sürekli sinyal arşivi, koşu kayıtları ve sonuçları
+├── ip3/                            # İP-3 subj0 sürekli sinyal arşivi, koşu kayıtları ve kaynak ağırlıklar
+├── ip4/                            # İP-4 hedef katılımcı 1500 ms arşivi, dev ayar araması ve kilitli ayarlar
+└── ip5/                            # İP-5 12 eval deney sonuçları, istatistikler ve tahmin logitleri (.npz)
 ```
 
 ## İP-2'nin kullanacağı dosyalar
@@ -74,7 +76,7 @@ Eğitimde dosyaları Drive'dan doğrudan okumak yavaştır. Arşivi önce Colab 
 | `in_A_all` | Pencere, katılımcının 11. oturumunda erişilebilen uyarlama verisinin tamamında mı. A1'e ulaşamayan subj24'ün betimsel koşulu bu sütunla seçilir; gerçek süresi `adaptation_subsets.csv` dosyasındaki `all_min` sütunundadır. |
 | `archive_file`, `archive_row` | Pencerenin arşivdeki dosyası ve satırı |
 
-`duration`, `gap_prev` ve `gap_next`, İP-2'deki zamanlama kontrolleri (yalnız zamanlama referansı, süre grupları) için hazırlanmıştır.
+`duration`, `gap_prev` ve `gap_next`, İP-2, İP-3 ve İP-5'teki zamanlama kontrolleri (yalnız zamanlama referansı, süre grupları, süre grubu içi etiket karıştırma) için hazırlanmıştır.
 
 ### Roller
 
@@ -105,12 +107,12 @@ Eğitimde dosyaları Drive'dan doğrudan okumak yavaştır. Arşivi önce Colab 
 
 ## Pencere arşivi (`windows_500ms_pT/`)
 
-* Kayıt başına bir dosya (`<record>.npy`), toplam 226 dosya.
-* Her dosyanın boyutu `(pencere sayısı, 306, 125)`: 306 kanal × 125 örnek (0,5 saniye, 250 Hz). Pencere, kelimenin başlangıcından itibaren 0,5 saniyedir.
-* Veri tipi `float16`. Birimler: manyetometrelerde **pT**, gradiyometrelerde **pT/cm**. SI biriminden dönüşüm sabit katsayılarla (1e12 ve 1e10) yapılmıştır; veriden hesaplanmadığı için sızıntı yaratmaz.
-* Kanal sırası tüm kayıtlarda aynıdır ve HDF5 kayıtlarındaki sıradır (102 manyetometre, 204 gradiyometre; ör. MEG0111 mag, MEG0112 grad, MEG0113 grad, …).
-* subj29'un kayıtları boş dizidir (`(0, 306, 125)`).
-* Veri ekibinin uyguladığı ön işleme (bozuk kanal işleme, kafa konumu düzeltmesi, SSS, çentik ve bant geçiren filtre, 250 Hz'e alt örnekleme) yeniden uygulanmamıştır.
+- Kayıt başına bir dosya (`<record>.npy`), toplam 226 dosya.
+- Her dosyanın boyutu `(pencere sayısı, 306, 125)`: 306 kanal × 125 örnek (0,5 saniye, 250 Hz). Pencere, kelimenin başlangıcından itibaren 0,5 saniyedir.
+- Veri tipi `float16`. Birimler: manyetometrelerde **pT**, gradiyometrelerde **pT/cm**. SI biriminden dönüşüm sabit katsayılarla (1e12 ve 1e10) yapılmıştır; veriden hesaplanmadığı için sızıntı yaratmaz.
+- Kanal sırası tüm kayıtlarda aynıdır ve HDF5 kayıtlarındaki sıradır (102 manyetometre, 204 gradiyometre; ör. MEG0111 mag, MEG0112 grad, MEG0113 grad, …).
+- subj29'un kayıtları boş dizidir (`(0, 306, 125)`).
+- Veri ekibinin uyguladığı ön işleme (bozuk kanal işleme, kafa konumu düzeltmesi, SSS, çentik ve bant geçiren filtre, 250 Hz'e alt örnekleme) yeniden uygulanmamıştır.
 
 ## Normalizasyon parametreleri
 
@@ -124,8 +126,7 @@ Eğitimde dosyaları Drive'dan doğrudan okumak yavaştır. Arşivi önce Colab 
 
 Bu değerler yalnızca kaynak eğitim kayıtlarından hesaplanmıştır.
 
-* **Varsayılan:** Aynı değerler, hedef katılımcılar dahil bütün katılımcılara ve bütün koşullara (A0 dahil) sabit olarak uygulanır. İP-2'nin veri yükleyicisi bu dosyayı doğrudan kullanır.
-* **İP-4'te açık soru:** Hedef katılımcılarda, yalnızca uyarlama verisinden hesaplanan kişiye özgü normalizasyonun bu varsayılandan daha iyi olup olmadığı, diğer uyarlama ayarları gibi yalnızca geliştirme katılımcılarında sınanabilir. Varsayılan değiştirilirse sapma kaydına yazılır.
+- **Uygulanan karar (İP-2–İP-5):** Aynı değerler, hedef katılımcılar dahil bütün katılımcılara ve bütün koşullara (`A0`–`A3` dahil) sabit olarak uygulanmıştır; kişiye özgü yeniden normalizasyona geçilmemiştir.
 
 ## `ip1/` klasöründeki diğer dosyalar
 
@@ -178,7 +179,76 @@ x = sig[row.start:row.start + n_points].T.astype(np.float32)    # (306, 375)
 x = (x - norm["mean"][:, None]) / norm["std"][:, None]
 ```
 
-Eğitimde arşiv önce Colab'ın yerel diskine kopyalanır (`ip3_hibrit_model.ipynb`, Bölüm 1). Sürekli arşiv yalnız subj0'ı kapsar; diğer katılımcılar için `ip3_uzun_pencere_veri.ipynb` ile üretilebilir.
+Eğitimde arşiv önce Colab'ın yerel diskine kopyalanır (`ip3_hibrit_model.ipynb`, Bölüm 1). İP-3 sürekli arşivi yalnız `subj0`'ı kapsar; hedef katılımcıların (8 `dev` + 12 `eval`) sürekli arşivi aşağıda açıklanan `ip4/continuous_pT/` klasöründedir.
+
+## İP-4 dosyaları (`ip4/`)
+
+İP-3'te 1500 ms pencere uzunluğu sabitlendiği için, 20 hedef katılımcının (8 geliştirme `dev`: `[13, 14, 15, 16, 17, 19, 20, 22]`; 12 değerlendirme `eval`: `[1..12]`) 11. ve 12. oturum kayıtları İP-3 ile aynı biçimde sürekli sinyal olarak arşivlenmiştir. Üretilen dosyalar İP-1'in 500 ms pencere arşiviyle bit düzeyinde doğrulanmıştır.
+
+| Yol | İçerik |
+|---|---|
+| `ip4/continuous_pT/<record>.npy` | 20 hedef katılımcının 40 kaydına ait sürekli MEG sinyali: `(örnek sayısı, 306)`, `float16`, pT / pT/cm, 250 Hz; toplam 12,95 saat. **Yalnız Drive'da.** |
+| `ip4/long_windows/window_index.parquet` | `window_manifest.parquet` sütunlarına ek olarak `subj_id`, `n_samples`, `fits_500`, `fits_1000`, `fits_1500`, `common` sütunlarını içerir (`dev_adapt`: 5.394, `dev_select`: 5.545, `eval_adapt`: 15.696, `eval_test`: 16.368 pencere; `eval` kaybı `0`). **Yalnız Drive'da.** |
+| `ip4/selected_adaptation_configs.json` | 8 geliştirme (`dev`) katılımcısında kilitlenen `S0`, `S1`, `M3`, `S3` hiperparametreleri (`A1_5dk` ve `A2_tam`; repodaki `results/ip4/` ile aynı). |
+| `ip4/hparam_search/` | 86 yapılandırmalık arama (`step5a_summary.csv`, `step5b_summary.csv`) ve mekânsal adaptör ablasyonu (repodaki `results/ip4/hparam_search/` ile aynı). |
+| `ip4/final_dev_5seed/` | 5 kaynak tohumlu (`seed2209–2213`) geliştirme doğrulama tabloları ve grafiği (`dev_5seed_summary.csv`, `dev_5seed_per_subject.csv`, `dev_5seed_comparison.png`; repodaki `results/ip4/final_dev_5seed/` ile aynı). |
+| `ip4/deviations.csv`, `ip4/run_info.json` | İP-4 sapma kayıtları ve çalıştırma ortamı bilgileri (repodaki `results/ip4/` ile aynı). |
+
+Hedef katılımcıdan 1500 ms pencere kesme örneği:
+
+```python
+import numpy as np
+import pandas as pd
+from pathlib import Path
+
+BASE = Path("/content/drive/MyDrive/MEG_2209A")
+w4 = pd.read_parquet(BASE / "ip4" / "long_windows" / "window_index.parquet")
+norm = np.load(BASE / "ip1" / "normalization_subj0_train.npz")
+
+row = w4[(w4.subj_id == 1) & (w4.split_role == "eval_test") & (w4.fits_1500)].sort_values("start").iloc[0]
+sig = np.load(BASE / "ip4" / "continuous_pT" / f"{row.record}.npy", mmap_mode="r")  # (örnek sayısı, 306)
+x = sig[row.start:row.start + 375].T.astype(np.float32)                            # (306, 375)
+x = (x - norm["mean"][:, None]) / norm["std"][:, None]
+```
+
+## İP-5 dosyaları (`ip5/`)
+
+İP-5 kapsamında 12 değerlendirme katılımcısında (`subj1–12`) 5 kaynak tohumuyla (`seed2209–2213`) yürütülen `A0`–`A3` uyarlama eğrisi, `M1`/`E5`/`M2` mimari karşılaştırmaları ve `H5` zamanlama/gürültü kontrollerinin tüm özet tabloları hem `MEG_2209A/ip5/` hem de repodaki `results/ip5/` klasöründedir. İP-6 hata analizi için saklanan 180 adet sıkıştırılmış logit dosyası (`.npz`) ise boyut nedeniyle **yalnız Drive'dadır**.
+
+| Yol | İçerik |
+|---|---|
+| `ip5/predictions/step2_sub<id>_seed<tohum>.npz` | 60 dosya (`sub01–sub12` × `2209–2213`): `y_true` (`int16`) ile `A0_{M2,M1,E5,M2_shuf}` ve `{A1,A2,A3}_{S1_head,M3_houlsby,S3_full_ft}` koşullarının `(1364, 50)` `float16` test logitleri. **Yalnız Drive'da.** |
+| `ip5/predictions/step3_arch_sub<id>_seed<tohum>.npz` | 60 dosya: `y_true` ile `A3_S3_M1` ve `A3_S3_E5` koşullarının `(1364, 50)` `float16` test logitleri. **Yalnız Drive'da.** |
+| `ip5/predictions/step4_ctrl_sub<id>_seed<tohum>.npz` | 60 dosya: `y_true` ile `M3_A3_noise` ve `M3_A3_dur_shuffle` kontrol koşullarının `(1364, 50)` `float16` test logitleri. **Yalnız Drive'da.** |
+| `ip5/step2_a0_zero_shot.csv`, `step2_adaptation_curve.csv`, `step2_summary_12eval.csv` | `A0` ve `A1–A3 × S1/M3/S3` ham ve özet sonuçları (repodaki `results/ip5/` ile aynı). |
+| `ip5/step3_arch_a3_s3.csv`, `step3_arch_summary_12eval.csv` | `M1` ve `E5` mimari karşılaştırma (`A3–S3`) sonuçları (repodaki `results/ip5/` ile aynı). |
+| `ip5/step4_h5_controls.csv`, `step4_timing_only.csv`, `step4_h5_summary_12eval.csv` | Gürültü, süre grubu içi karıştırma ve yalnız zamanlama kontrol sonuçları (repodaki `results/ip5/` ile aynı). |
+| `ip5/eval_12subj_per_subject_bacc10.csv` | 12 katılımcı bazında tüm koşulların 5-tohum ortalama `BAcc@10` tablosu (repodaki `results/ip5/` ile aynı). |
+| `ip5/ip5_hypothesis_tests.csv`, `ip5_friedman_h3.csv`, `ip5_master_summary_table.csv` | Wilcoxon, Friedman, Holm, 10.000 bootstrap %95 GA, `r_rb` ve ana özet tablosu (repodaki `results/ip5/` ile aynı). |
+| `ip5/figures/fig1_adaptation_curve.png`, `fig2_arch_and_controls.png`, `fig3_per_subject_distribution.png` | 300 DPI rapor grafikleri (repodaki `results/ip5/figures/` ile aynı). |
+| `ip5/deviations.csv`, `ip5/run_info.json` | İP-4 + İP-5 kümülatif sapma kayıtları ve çalıştırma ortamı bilgileri (repodaki `results/ip5/` ile aynı). |
+
+### İP-6 hata analizi için tahmin logitlerini yükleme ve kelime bilgisiyle eşleştirme örneği
+
+Tüm `.npz` dosyalarındaki satır sırası, ilgili katılımcının `eval_test` pencerelerinin `start` sütununa göre artan sırasıyla birebir aynıdır (`1.364` pencere/kişi, `45/50` mevcut sınıf):
+
+```python
+import numpy as np
+import pandas as pd
+from pathlib import Path
+
+BASE = Path("/content/drive/MyDrive/MEG_2209A")
+w4 = pd.read_parquet(BASE / "ip4" / "long_windows" / "window_index.parquet")
+
+sid, seed = 1, 2209
+te_meta = (w4[(w4.subj_id == sid) & (w4.split_role == "eval_test") & (w4.fits_1500)]
+           .sort_values(["record", "start"]).reset_index(drop=True))
+pred = np.load(BASE / "ip5" / "predictions" / f"step2_sub{sid:02d}_seed{seed}.npz")
+
+assert (te_meta["label"].to_numpy() == pred["y_true"]).all(), "Etiket sırası uyuşmadı!"
+logits_m3_a3 = pred["A3_M3_houlsby"].astype(np.float32)  # (1364, 50)
+top1_pred = logits_m3_a3.argmax(axis=1)
+```
 
 ## Veri sürümü
 
